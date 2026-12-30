@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VendorPulse | Vendor Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #4338ca;
+      --accent-dark: #3730a3;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+    }
+
+    .navbar-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .hero-title em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+      font-size: 1.12em;
+    }
+
+    .card-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px -25px rgba(15, 23, 42, 0.08);
+    }
+
+    .section-block {
+      padding: 1.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-block:last-of-type {
+      border-bottom: none;
+    }
+
+    .step-num {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .form-control, .form-select {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.95rem;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.12);
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .pill-option input[type="checkbox"] {
+      display: none;
+    }
+
+    .pill-option label {
+      cursor: pointer;
+      padding: 0.56rem 1.05rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #fff;
+      color: var(--ink);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .pill-option label:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pill-option input[type="checkbox"]:checked + label {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(67, 56, 202, 0.55);
+    }
+
+    .dropzone {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 1.85rem 1.25rem;
+      text-align: center;
+      background: #fafbfe;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.78rem 1.7rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dark);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 0.35rem;
+    }
+
+    .is-invalid-field {
+      border-color: var(--danger) !important;
+    }
+
+    @media print {
+      nav, footer, .no-print {
+        display: none !important;
+      }
+      .card-shell {
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-md bg-white border-bottom sticky-top py-3">
+    <div class="container" style="max-width: 1040px;">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold text-dark" href="#top" id="navForm">
+        <span class="navbar-brand-mark">V</span>
+        <span>VendorPulse</span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small d-none d-sm-inline me-2">PROCUREMENT PORTAL · 2026</span>
+        <button type="button" class="btn btn-accent btn-sm px-3 py-2" id="showFormBtn">Register Vendor</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2" id="showDirectoryBtn">
+          Directory (<span id="vendorCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="container py-5 text-center" style="max-width: 780px;">
+    <p class="hero-eyebrow mb-3">Supplier Onboarding · 2026</p>
+    <h1 class="hero-title mb-3">Partner with us and <em>scale supply.</em></h1>
+    <p class="text-muted fs-5 mb-4">
+      Register your company as an approved vendor. Share compliance details, select supply capabilities, and attach tax or registration documents.
+    </p>
+    <div class="d-flex justify-content-center gap-4 text-muted small">
+      <span>✦ Verified Procurement Registry</span>
+      <span>↗ Instant Vendor Code</span>
+    </div>
+  </header>
+
+  <main class="container pb-5" style="max-width: 960px;">
+    <!-- Registration Form View -->
+    <section id="formSection" class="card-shell p-4 p-md-5">
+      <div class="pb-4 border-bottom">
+        <p class="hero-eyebrow mb-1">Vendor Application</p>
+        <h2 class="h3 fw-semibold mb-1">Vendor registration</h2>
+        <p class="text-muted small mb-0">Complete all required fields to submit your onboarding request. * Required fields</p>
+      </div>
+
+      <form id="vendorForm" novalidate>
+        <!-- 01 -->
+        <div class="section-block">
+          <div class="d-flex align-items-baseline gap-3 mb-3">
+            <span class="step-num">01</span>
+            <div>
+              <h3 class="h5 fw-semibold mb-0">Company &amp; contact</h3>
+              <p class="text-muted small mb-0">Primary business identity and procurement contact.</p>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="business_name" class="form-label fw-medium">Business / firm name *</label>
+              <input type="text" class="form-control" id="business_name" placeholder="e.g. Buildmore Ventures LLP" />
+              <div class="error-msg" id="err_business_name">Please enter your business name.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="contact_person" class="form-label fw-medium">Authorized contact person *</label>
+              <input type="text" class="form-control" id="contact_person" placeholder="Full name" />
+              <div class="error-msg" id="err_contact_person">Please enter a contact person.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-medium">Business email *</label>
+              <input type="email" class="form-control" id="email" placeholder="procurement@company.com" />
+              <div class="error-msg" id="err_email">Enter a valid email address.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="phone" class="form-label fw-medium">Phone number *</label>
+              <input type="tel" class="form-control" id="phone" placeholder="10-digit mobile number" />
+              <div class="error-msg" id="err_phone">Enter a valid 10-digit phone number.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 -->
+        <div class="section-block">
+          <div class="d-flex align-items-baseline gap-3 mb-3">
+            <span class="step-num">02</span>
+            <div>
+              <h3 class="h5 fw-semibold mb-0">Tax &amp; commercial profile</h3>
+              <p class="text-muted small mb-0">Registration numbers, category, and credit terms.</p>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="gst_or_reg" class="form-label fw-medium">GSTIN / Reg. number *</label>
+              <input type="text" class="form-control" id="gst_or_reg" placeholder="e.g. 29AABCB1234F1Z5" />
+              <div class="error-msg" id="err_gst_or_reg">Please enter GSTIN or registration ID.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="category" class="form-label fw-medium">Primary category *</label>
+              <select class="form-select" id="category">
+                <option value="">Choose category</option>
+                <option value="Building Materials & Hardware">Building Materials &amp; Hardware</option>
+                <option value="IT & Electronics">IT &amp; Electronics</option>
+                <option value="Packaging & Logistics">Packaging &amp; Logistics</option>
+                <option value="Office & Facility Supplies">Office &amp; Facility Supplies</option>
+                <option value="Industrial Services">Industrial Services</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="error-msg" id="err_category">Please choose a category.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="payment_terms" class="form-label fw-medium">Payment terms *</label>
+              <select class="form-select" id="payment_terms">
+                <option value="">Choose terms</option>
+                <option value="Net 15">Net 15 Days</option>
+                <option value="Net 30">Net 30 Days</option>
+                <option value="Net 45">Net 45 Days</option>
+                <option value="Advance / COD">Advance / COD</option>
+              </select>
+              <div class="error-msg" id="err_payment_terms">Please select payment terms.</div>
+            </div>
+            <div class="col-12">
+              <label for="supply_region" class="form-label fw-medium">Serviceable city / region *</label>
+              <input type="text" class="form-control" id="supply_region" placeholder="e.g. Bengaluru, Hosakote, Pan-Karnataka" />
+              <div class="error-msg" id="err_supply_region">Please enter your serviceable region.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 -->
+        <div class="section-block">
+          <div class="d-flex align-items-baseline gap-3 mb-3">
+            <span class="step-num">03</span>
+            <div>
+              <h3 class="h5 fw-semibold mb-0">Capabilities &amp; compliance</h3>
+              <p class="text-muted small mb-0">Select at least one operational capability. *</p>
+            </div>
+          </div>
+          <div class="pill-grid mb-2">
+            <div class="pill-option"><input type="checkbox" id="cap_gst" name="capabilities[]" value="GST Verified" /><label for="cap_gst">GST Verified</label></div>
+            <div class="pill-option"><input type="checkbox" id="cap_bulk" name="capabilities[]" value="Bulk Supply" /><label for="cap_bulk">Bulk Supply</label></div>
+            <div class="pill-option"><input type="checkbox" id="cap_fleet" name="capabilities[]" value="Own Delivery Fleet" /><label for="cap_fleet">Own Delivery Fleet</label></div>
+            <div class="pill-option"><input type="checkbox" id="cap_invoice" name="capabilities[]" value="E-Invoicing Ready" /><label for="cap_invoice">E-Invoicing Ready</label></div>
+            <div class="pill-option"><input type="checkbox" id="cap_iso" name="capabilities[]" value="ISO / Quality Certified" /><label for="cap_iso">ISO / Quality Certified</label></div>
+            <div class="pill-option"><input type="checkbox" id="chk_other" name="capabilities[]" value="Other" /><label for="chk_other">Other</label></div>
+          </div>
+          <div class="error-msg" id="err_capabilities">Please select at least one capability.</div>
+
+          <div id="otherCapWrap" class="mt-3" style="display:none;">
+            <label for="other_capability" class="form-label fw-medium">Specify other capability *</label>
+            <input type="text" class="form-control" id="other_capability" placeholder="e.g. Custom fabrication, AMC support" />
+            <div class="error-msg" id="err_other_capability">Please specify the capability.</div>
+          </div>
+
+          <div class="mt-3">
+            <div class="d-flex justify-content-between">
+              <label for="notes" class="form-label fw-medium">Catalog or compliance notes (optional)</label>
+              <span class="text-muted small"><span id="charCount">0</span> / 500</span>
+            </div>
+            <textarea class="form-control" id="notes" rows="3" maxlength="500" placeholder="Key brands supplied, MOQ details, or warehouse notes..."></textarea>
+          </div>
+        </div>
+
+        <!-- 04 -->
+        <div class="section-block">
+          <div class="d-flex align-items-baseline gap-3 mb-3">
+            <span class="step-num">04</span>
+            <div>
+              <h3 class="h5 fw-semibold mb-0">Attach registration document</h3>
+              <p class="text-muted small mb-0">PDF, JPG, or PNG — maximum size 2 MB.</p>
+            </div>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <div class="fw-semibold mb-1">↑ Choose certificate or drag it here</div>
+            <div class="text-muted small mb-2" id="fileStatus">PDF, JPG, or PNG (max 2 MB)</div>
+            <input type="file" id="vendor_doc" accept=".pdf,.jpg,.jpeg,.png" class="d-none" />
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="browseBtn">Browse files</button>
+          </div>
+          <div class="error-msg" id="err_doc">Please upload a valid PDF, JPG, or PNG under 2 MB.</div>
+
+          <div class="form-check mt-4">
+            <input class="form-check-input" type="checkbox" id="consent" />
+            <label class="form-check-label small" for="consent">
+              I confirm that the business details provided are accurate and authorize procurement review. *
+            </label>
+            <div class="error-msg" id="err_consent">Please confirm before submitting.</div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 gap-3">
+          <span class="text-muted small">Your vendor code will be issued immediately.</span>
+          <button type="submit" class="btn btn-accent">Submit registration ↗</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Receipt View -->
+    <section id="receiptSection" class="card-shell p-4 p-md-5" style="display:none;"></section>
+
+    <!-- Directory View -->
+    <section id="directorySection" style="display:none;">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="small text-muted">Total Vendors</div><div class="fs-3 fw-bold" id="statTotal">0</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="small text-muted">Pending</div><div class="fs-3 fw-bold text-warning" id="statPending">0</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="small text-muted">Approved</div><div class="fs-3 fw-bold text-success" id="statApproved">0</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="small text-muted">Suspended</div><div class="fs-3 fw-bold text-danger" id="statSuspended">0</div></div></div>
+      </div>
+
+      <div class="card-shell p-3 mb-4">
+        <div class="row g-2">
+          <div class="col-md-7">
+            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search business name, vendor code, GSTIN, category, region..." />
+          </div>
+          <div class="col-md-3">
+            <select id="statusFilter" class="form-select form-select-sm">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="button" id="clearFilterBtn" class="btn btn-outline-secondary btn-sm rounded-pill w-100 py-2">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-shell p-3 p-md-4">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr class="text-muted small text-uppercase">
+                <th>Code</th>
+                <th>Vendor</th>
+                <th>GSTIN / Reg</th>
+                <th>Category &amp; Terms</th>
+                <th>Capabilities</th>
+                <th>Doc</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="vendorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-muted small py-4 border-top bg-white">
+    <strong>VendorPulse</strong> · Vendor Management System · 2026
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = "vendorpulse_vendors_v1";
+
+    function loadVendors() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveVendors(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function switchView(view) {
+      $("#formSection, #receiptSection, #directorySection").hide();
+      if (view === "form") $("#formSection").fadeIn(200);
+      if (view === "receipt") $("#receiptSection").fadeIn(200);
+      if (view === "directory") {
+        renderDirectory();
+        $("#directorySection").fadeIn(200);
+      }
+    }
+
+    function renderDirectory() {
+      const vendors = loadVendors();
+      const q = ($("#searchInput").val() || "").trim().toLowerCase();
+      const st = $("#statusFilter").val() || "";
+
+      $("#vendorCount").text(vendors.length);
+      $("#statTotal").text(vendors.length);
+      $("#statPending").text(vendors.filter(v => v.status === "Pending").length);
+      $("#statApproved").text(vendors.filter(v => v.status === "Approved").length);
+      $("#statSuspended").text(vendors.filter(v => v.status === "Suspended").length);
+
+      const filtered = vendors.filter(v => {
+        const matchStatus = !st || v.status === st;
+        const blob = `${v.code} ${v.business_name} ${v.contact_person} ${v.gst_or_reg} ${v.category} ${v.supply_region} ${v.capabilities}`.toLowerCase();
+        const matchQuery = !q || blob.includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        $("#vendorTableBody").html('<tr><td colspan="7" class="text-center text-muted py-4">No vendors found.</td></tr>');
+        return;
+      }
+
+      const rows = filtered.map(v => `
+        <tr>
+          <td>
+            <div class="fw-semibold" style="color:var(--accent)">${escapeHtml(v.code)}</div>
+            <div class="small text-muted">${escapeHtml(v.date)}</div>
+          </td>
+          <td>
+            <div class="fw-medium">${escapeHtml(v.business_name)}</div>
+            <div class="small text-muted">${escapeHtml(v.contact_person)} · ${escapeHtml(v.phone)}</div>
+          </td>
+          <td class="small">${escapeHtml(v.gst_or_reg)}</td>
+          <td class="small">
+            <div class="fw-medium">${escapeHtml(v.category)}</div>
+            <div class="text-muted">${escapeHtml(v.payment_terms)} · ${escapeHtml(v.supply_region)}</div>
+          </td>
+          <td class="small" style="max-width:220px">${escapeHtml(v.capabilities)}</td>
+          <td class="small">${v.doc_name ? escapeHtml(v.doc_name) : '<span class="text-muted">—</span>'}</td>
+          <td>
+            <select class="form-select form-select-sm py-1 px-2 status-select" data-id="${escapeHtml(v.code)}" style="min-width:115px">
+              <option value="Pending" ${v.status === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Approved" ${v.status === "Approved" ? "selected" : ""}>Approved</option>
+              <option value="Suspended" ${v.status === "Suspended" ? "selected" : ""}>Suspended</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+
+      $("#vendorTableBody").html(rows);
+    }
+
+    $(function () {
+      $("#vendorCount").text(loadVendors().length);
+
+      $("#showFormBtn, #navForm").on("click", () => switchView("form"));
+      $("#showDirectoryBtn").on("click", () => switchView("directory"));
+
+      $("#chk_other").on("change", function () {
+        if ($(this).is(":checked")) $("#otherCapWrap").slideDown(200);
+        else {
+          $("#otherCapWrap").slideUp(200);
+          $("#other_capability").val("");
+        }
+      });
+
+      $("#notes").on("input", function () {
+        $("#charCount").text($(this).val().length);
+      });
+
+      $("#browseBtn, #dropzone").on("click", function (e) {
+        if (e.target.id !== "vendor_doc") $("#vendor_doc").trigger("click");
+      });
+
+      let selectedFileName = "";
+      function validateFile(file) {
+        $("#err_doc").hide();
+        selectedFileName = "";
+        if (!file) {
+          $("#fileStatus").text("PDF, JPG, or PNG (max 2 MB)");
+          return true;
+        }
+        const okTypes = ["application/pdf", "image/jpeg", "image/png"];
+        if (!okTypes.includes(file.type) || file.size > 2 * 1024 * 1024) {
+          $("#err_doc").slideDown(150);
+          $("#fileStatus").text("Invalid file selected.");
+          return false;
+        }
+        selectedFileName = file.name;
+        $("#fileStatus").html(`<strong>${escapeHtml(file.name)}</strong> (${(file.size / 1024).toFixed(1)} KB) ready`);
+        return true;
+      }
+
+      $("#vendor_doc").on("change", function () { validateFile(this.files[0]); });
+      $("#dropzone")
+        .on("dragover dragenter", e => { e.preventDefault(); $(e.currentTarget).addClass("dragover"); })
+        .on("dragleave drop", e => {
+          e.preventDefault();
+          $(e.currentTarget).removeClass("dragover");
+          if (e.type === "drop" && e.originalEvent.dataTransfer.files.length) {
+            $("#vendor_doc")[0].files = e.originalEvent.dataTransfer.files;
+            validateFile(e.originalEvent.dataTransfer.files[0]);
+          }
+        });
+
+      $("#vendorForm").on("submit", function (e) {
+        e.preventDefault();
+        let valid = true;
+        $(".error-msg").hide();
+        $(".form-control, .form-select").removeClass("is-invalid-field");
+
+        const checks = [
+          ["#business_name", "#err_business_name", v => v.trim() !== ""],
+          ["#contact_person", "#err_contact_person", v => v.trim() !== ""],
+          ["#email", "#err_email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())],
+          ["#phone", "#err_phone", v => /^[0-9]{10}$/.test(v.replace(/\D/g, ""))],
+          ["#gst_or_reg", "#err_gst_or_reg", v => v.trim() !== ""],
+          ["#category", "#err_category", v => v !== ""],
+          ["#payment_terms", "#err_payment_terms", v => v !== ""],
+          ["#supply_region", "#err_supply_region", v => v.trim() !== ""]
+        ];
+
+        checks.forEach(([sel, err, fn]) => {
+          if (!fn($(sel).val())) {
+            $(sel).addClass("is-invalid-field");
+            $(err).slideDown(150);
+            valid = false;
+          }
+        });
+
+        const caps = $("input[name='capabilities[]']:checked").map((_, el) => el.value).get();
+        if (caps.length === 0) {
+          $("#err_capabilities").slideDown(150);
+          valid = false;
+        }
+        if ($("#chk_other").is(":checked") && $("#other_capability").val().trim() === "") {
+          $("#other_capability").addClass("is-invalid-field");
+          $("#err_other_capability").slideDown(150);
+          valid = false;
+        }
+        if (!$("#consent").is(":checked")) {
+          $("#err_consent").slideDown(150);
+          valid = false;
+        }
+        if (!valid) return;
+
+        const code = "VND-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const record = {
+          code,
+          date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+          business_name: $("#business_name").val().trim(),
+          contact_person: $("#contact_person").val().trim(),
+          email: $("#email").val().trim(),
+          phone: $("#phone").val().replace(/\D/g, ""),
+          gst_or_reg: $("#gst_or_reg").val().trim(),
+          category: $("#category").val(),
+          payment_terms: $("#payment_terms").val(),
+          supply_region: $("#supply_region").val().trim(),
+          capabilities: caps.join(", "),
+          other_capability: $("#other_capability").val().trim(),
+          notes: $("#notes").val().trim(),
+          doc_name: selectedFileName,
+          status: "Pending"
+        };
+
+        const vendors = loadVendors();
+        vendors.unshift(record);
+        saveVendors(vendors);
+        $("#vendorCount").text(vendors.length);
+
+        $("#receiptSection").html(`
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-4 border-bottom">
+            <div>
+              <span class="badge rounded-pill text-bg-primary mb-2">Registration Submitted</span>
+              <h2 class="h3 fw-semibold mb-1">${escapeHtml(record.business_name)}</h2>
+              <p class="text-muted mb-0">Quote this vendor code for onboarding follow-ups and PO verification.</p>
+            </div>
+            <div class="text-md-end">
+              <div class="small text-muted">VENDOR CODE</div>
+              <div class="fs-4 fw-bold" style="color:var(--accent)">${escapeHtml(record.code)}</div>
+            </div>
+          </div>
+          <div class="row g-3 py-4 border-bottom">
+            <div class="col-sm-6"><div class="small text-muted">Contact Person</div><div class="fw-medium">${escapeHtml(record.contact_person)}</div></div>
+            <div class="col-sm-6"><div class="small text-muted">GSTIN / Reg. ID</div><div class="fw-medium">${escapeHtml(record.gst_or_reg)}</div></div>
+            <div class="col-sm-6"><div class="small text-muted">Category &amp; Terms</div><div class="fw-medium">${escapeHtml(record.category)} · ${escapeHtml(record.payment_terms)}</div></div>
+            <div class="col-sm-6"><div class="small text-muted">Phone &amp; Email</div><div class="fw-medium">${escapeHtml(record.phone)} · ${escapeHtml(record.email)}</div></div>
+            <div class="col-12"><div class="small text-muted">Serviceable Region</div><div class="fw-medium">${escapeHtml(record.supply_region)}</div></div>
+            <div class="col-12"><div class="small text-muted">Capabilities</div><div class="fw-medium">${escapeHtml(record.capabilities)}</div></div>
+            <div class="col-12"><div class="small text-muted">Document</div><div class="fw-medium">${record.doc_name ? escapeHtml(record.doc_name) : "None uploaded"}</div></div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center pt-4 gap-2 no-print">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="location.reload()">Register another vendor</button>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-dark rounded-pill px-4" onclick="window.print()">Print Receipt</button>
+              <button type="button" class="btn btn-accent" id="receiptToDirBtn">View Directory →</button>
+            </div>
+          </div>
+        `);
+
+        switchView("receipt");
+      });
+
+      $(document).on("click", "#receiptToDirBtn", () => switchView("directory"));
+      $(document).on("change", ".status-select", function () {
+        const code = $(this).data("id");
+        const nextStatus = $(this).val();
+        const vendors = loadVendors().map(v => v.code === code ? { ...v, status: nextStatus } : v);
+        saveVendors(vendors);
+        renderDirectory();
+      });
+
+      $("#searchInput, #statusFilter").on("input change", renderDirectory);
+      $("#clearFilterBtn").on("click", () => {
+        $("#searchInput").val("");
+        $("#statusFilter").val("");
+        renderDirectory();
+      });
+    });
+  </script>
+</body>
+</html>
